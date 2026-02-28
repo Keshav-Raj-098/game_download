@@ -17,7 +17,7 @@ Create a `.env` file:
 ```env
 BRAVE_APPLICATION_PATH="C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe"
 DOWNLOAD_DIR="D:\Games\MyGame"
-SOURCE_URL="https://paste.fitgirl-repacks.site/?xxxx#yyyy"
+SOURCE_URL="https://xxxyyyzzzzyzyzyzyz/?xxxx#yyyy"
 ```
 
 ## Usage
@@ -36,8 +36,8 @@ uv run main.py download
 ### Override .env values with CLI args
 
 ```bash
-uv run main.py extract --url "https://paste.fitgirl-repacks.site/?xxxx#yyyy"
-uv run main.py download -d "D:\Games\AnotherGame"
+uv run main.py extract --url "https://xyzxyzxyzxyzxyz.site/?xxxx#yyyy"
+uv run main.py download -d "D:\Games\folder_name"
 uv run main.py run --url "..." -d "D:\Games\Test"
 ```
 
@@ -61,8 +61,3 @@ uv run main.py download -h
 
 1. **Extract** — Opens the paste URL in headless Brave, waits for PrivateBin to decrypt, scrapes all download links
 2. **Download** — Visits each link, extracts the real download URL from page JS, downloads with a live progress bar
-
-## Logs
-
-- Console: timestamped info messages
-- `extract_link.log` / `download.log`: full debug logs

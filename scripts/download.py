@@ -5,6 +5,7 @@ import logging
 import requests
 from playwright.sync_api import sync_playwright
 from load_dotenv import load_dotenv
+import time
 
 load_dotenv()
 
@@ -56,18 +57,20 @@ class GameDownloader:
                 elapsed = time.time() - start
                 speed = downloaded / elapsed if elapsed > 0 else 0
 
+                global_elapsed = self.format_elapsed(time.time() - self._global_start)
+
                 if total:
                     pct = downloaded / total * 100
                     filled = int(30 * downloaded / total)
                     bar = "█" * filled + "░" * (30 - filled)
                     print(
-                        f"\r         {bar} {pct:5.1f}% | {self.format_size(downloaded)}/{self.format_size(total)} | {self.format_size(speed)}/s   ",
+                        f"\r  [{global_elapsed}] {bar} {pct:5.1f}% | {self.format_size(downloaded)}/{self.format_size(total)} | {self.format_size(speed)}/s   ",
                         end="",
                         flush=True,
                     )
                 else:
                     print(
-                        f"\r         Downloaded: {self.format_size(downloaded)} | {self.format_size(speed)}/s   ",
+                        f"\r  [{global_elapsed}] Downloaded: {self.format_size(downloaded)} | {self.format_size(speed)}/s   ",
                         end="",
                         flush=True,
                     )
@@ -93,12 +96,19 @@ class GameDownloader:
         self.logger.debug(f"Notifying server for file_id: {file_id}")
         page.evaluate(f"fetch('/f/{file_id}/dl', {{method: 'post'}})")
 
+    @staticmethod
+    def format_elapsed(seconds):
+        h, rem = divmod(int(seconds), 3600)
+        m, s = divmod(rem, 60)
+        return f"{h:02d}:{m:02d}:{s:02d}"
+
     def download(self, links: list[str]):
         """Download all files from a list of fuckingfast.co links."""
         os.makedirs(self.download_dir, exist_ok=True)
         total = len(links)
         self.completed = []
         self.failed = []
+        self._global_start = time.time()
 
         self.logger.info(f"{'='*60}")
         self.logger.info(f"Starting download of {total} files to {self.download_dir}")
@@ -150,8 +160,9 @@ class GameDownloader:
 
             browser.close()
 
+        total_elapsed = self.format_elapsed(time.time() - self._global_start)
         self.logger.info(f"{'='*60}")
-        self.logger.info(f"Completed: {len(self.completed)}/{total} | Failed: {len(self.failed)}/{total}")
+        self.logger.info(f"Completed: {len(self.completed)}/{total} | Failed: {len(self.failed)}/{total} | Total time: {total_elapsed}")
         if self.failed:
             self.logger.warning("Failed files:")
             for f in self.failed:
